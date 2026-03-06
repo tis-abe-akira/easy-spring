@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: Easy Spring API
+  version: 1.0.0
+  description: raoh + Querydsl + Spring Boot REST API
+
+paths:
+  /users:
+    post:
+      summary: ユーザー登録
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegisterRequest'
+      responses:
+        '201':
+          description: ユーザー登録成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: バリデーションエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      summary: ユーザー検索
+      operationId: getUsers
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: minAge
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: maxAge
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: ユーザー検索成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponse'
+
+components:
+  schemas:
+    UserRegisterRequest:
+      type: object
+      required:
+        - name
+        - email
+        - age
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        age:
+          type: integer
+          minimum: 0
+          maximum: 150
+
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+        age:
+          type: integer
+
+    ErrorResponse:
+      type: object
+      properties:
+        issues:
+          type: array
+          items:
+            type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string

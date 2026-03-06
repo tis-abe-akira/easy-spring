@@ -3,6 +3,7 @@ package com.example.easyspring.user;
 import com.example.easyspring.domain.QUser;
 import com.example.easyspring.domain.User;
 import com.example.easyspring.domain.UserRepository;
+import com.example.easyspring.openapi.UserRegisterRequest;
 import com.querydsl.core.BooleanBuilder;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -20,11 +21,11 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse register(UserController.RegisterUserCommand command) {
+    public UserResponse register(UserRegisterRequest request) {
         User user = new User();
-        user.setName(command.name().value());
-        user.setEmail(command.email().value());
-        user.setAge(command.age().value());
+        user.setName(request.getName());
+        user.setEmail(request.getEmail());
+        user.setAge(request.getAge());
 
         User saved = userRepository.save(user);
 

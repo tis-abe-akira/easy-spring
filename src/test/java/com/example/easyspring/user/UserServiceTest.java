@@ -2,6 +2,7 @@ package com.example.easyspring.user;
 
 import com.example.easyspring.domain.User;
 import com.example.easyspring.domain.UserRepository;
+import com.example.easyspring.openapi.UserRegisterRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -31,13 +32,9 @@ class UserServiceTest {
         savedUser.setAge(25);
         when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
-        var command = new UserController.RegisterUserCommand(
-                new UserController.Name("Alice"),
-                new UserController.Email("alice@example.com"),
-                new UserController.Age(25)
-        );
+        var request = new UserRegisterRequest("Alice", "alice@example.com", 25);
 
-        UserResponse response = userService.register(command);
+        UserResponse response = userService.register(request);
 
         assertThat(response.id()).isEqualTo(1L);
         assertThat(response.name()).isEqualTo("Alice");

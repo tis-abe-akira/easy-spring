@@ -1,5 +1,6 @@
 package com.example.easyspring.user;
 
+import com.example.easyspring.openapi.UserRegisterRequest;
 import com.fasterxml.jackson.databind.JsonNode;
 import net.unit8.raoh.Decoder;
 import net.unit8.raoh.Err;
@@ -32,12 +33,6 @@ public class UserController {
     record Email(String value) {}
     record Age(int value) {}
 
-    record RegisterUserCommand(Name name, Email email, Age age) {
-        static Result<RegisterUserCommand> parse(Name name, Email email, Age age) {
-            return Result.ok(new RegisterUserCommand(name, email, age));
-        }
-    }
-
     private final UserService userService;
 
     public UserController(UserService userService) {
@@ -59,21 +54,21 @@ public class UserController {
         return dec::decode;
     }
 
-    private static JsonDecoder<RegisterUserCommand> command() {
-        Decoder<JsonNode, RegisterUserCommand> dec = combine(
+    private static JsonDecoder<UserRegisterRequest> command() {
+        Decoder<JsonNode, UserRegisterRequest> dec = combine(
                 field("name",  name()),
                 field("email", email()),
                 field("age",   age())
-        ).flatMap(RegisterUserCommand::parse);
+        ).flatMap((name, email, age) -> Result.ok(new UserRegisterRequest(name.value(), email.value(), age.value())));
         return dec::decode;
     }
 
     @PostMapping
     public ResponseEntity<?> register(@RequestBody JsonNode body) {
         return switch (command().decode(body, Path.ROOT)) {
-            case Ok<RegisterUserCommand>(var cmd) ->
+            case Ok<UserRegisterRequest>(var cmd) ->
                     ResponseEntity.status(HttpStatus.CREATED).body(userService.register(cmd));
-            case Err<RegisterUserCommand>(var issues) ->
+            case Err<UserRegisterRequest>(var issues) ->
                     ResponseEntity.badRequest().body(errorBody(issues.resolve(MessageResolver.DEFAULT)));
         };
     }
